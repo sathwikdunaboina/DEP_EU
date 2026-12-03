@@ -2,6 +2,7 @@ import { LightningElement, api, wire } from 'lwc';
 import { NavigationMixin } from 'lightning/navigation';
 import { refreshApex } from '@salesforce/apex';
 import getCreditLineHealth from '@salesforce/apex/CLA_CreditLineHealthController.getCreditLineHealth';
+import LOCALE from '@salesforce/i18n/locale';
 
 const HEALTH_DISPLAY = {
     critical: { label: 'Critical', badgeClass: 'slds-badge slds-theme_error', barClass: 'bar-fill bar-critical', rowClass: 'line line-critical' },
@@ -14,6 +15,13 @@ const barWidth = (percent) => {
     const value = Number(percent) || 0;
     return `width: ${Math.min(Math.max(value, 0), 100)}%`;
 };
+
+// Phrases are built here, not in the template: the LWC compiler drops the spaces
+// between text and child components such as lightning-formatted-number.
+const numberFormat = new Intl.NumberFormat(LOCALE, { maximumFractionDigits: 0 });
+const dateFormat = new Intl.DateTimeFormat(LOCALE, { day: '2-digit', month: 'short', year: 'numeric', timeZone: 'UTC' });
+const formatAmount = (value) => numberFormat.format(Number(value) || 0);
+const formatDate = (value) => (value ? dateFormat.format(new Date(value)) : '');
 
 const formatPercent = (percent) => (percent === null || percent === undefined ? '—' : `${percent}%`);
 
@@ -76,7 +84,9 @@ export default class ClaCreditLineHealth extends NavigationMixin(LightningElemen
                 percentLabel: formatPercent(line.utilisationPercent),
                 isOverLimit: line.utilisationPercent > 100,
                 showExpiry: line.expiryDate !== null && line.expiryDate !== undefined,
-                expiryLabel: this.expiryLabel(line),
+                usageText: `${formatAmount(line.drawnAmount)} of ${formatAmount(line.approvedLimit)} ${line.currencyCode || ''} used`,
+                availableText: `${formatAmount(line.remainingAmount)} available`,
+                expiryText: [formatDate(line.expiryDate), this.expiryLabel(line)].filter(Boolean).join(' · '),
                 expiryClass: line.expiringSoon ? 'expiry expiry-soon' : 'expiry',
                 roleLabel: line.isPrimaryCustomer ? 'Primary customer' : 'Linked customer',
                 subtitle: [line.identificationNumber, line.type, line.country].filter(Boolean).join(' · '),
@@ -93,6 +103,9 @@ export default class ClaCreditLineHealth extends NavigationMixin(LightningElemen
             ...total,
             key: total.currencyCode || 'none',
             percentLabel: formatPercent(total.utilisationPercent),
+            approvedText: formatAmount(total.approvedLimit),
+            drawnText: formatAmount(total.drawnAmount),
+            remainingText: formatAmount(total.remainingAmount),
             linesLabel: total.lineCount === 1 ? '1 approved line' : `${total.lineCount} approved lines`
         }));
     }

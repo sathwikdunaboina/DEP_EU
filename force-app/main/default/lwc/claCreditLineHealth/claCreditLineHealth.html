@@ -51,21 +51,15 @@
                                 <div class="total-figures">
                                     <div>
                                         <p class="figure-label">Approved</p>
-                                        <p class="figure-value">
-                                            <lightning-formatted-number value={total.approvedLimit} format-style="decimal" maximum-fraction-digits="0"></lightning-formatted-number>
-                                        </p>
+                                        <p class="figure-value">{total.approvedText}</p>
                                     </div>
                                     <div>
                                         <p class="figure-label">Used</p>
-                                        <p class="figure-value">
-                                            <lightning-formatted-number value={total.drawnAmount} format-style="decimal" maximum-fraction-digits="0"></lightning-formatted-number>
-                                        </p>
+                                        <p class="figure-value">{total.drawnText}</p>
                                     </div>
                                     <div>
                                         <p class="figure-label">Available</p>
-                                        <p class="figure-value">
-                                            <lightning-formatted-number value={total.remainingAmount} format-style="decimal" maximum-fraction-digits="0"></lightning-formatted-number>
-                                        </p>
+                                        <p class="figure-value">{total.remainingText}</p>
                                     </div>
                                     <div>
                                         <p class="figure-label">Used %</p>
@@ -96,28 +90,19 @@
 
                             <div class="line-figures">
                                 <span>
-                                    <lightning-formatted-number value={line.drawnAmount} format-style="decimal" maximum-fraction-digits="0"></lightning-formatted-number>
-                                    of
-                                    <lightning-formatted-number value={line.approvedLimit} format-style="decimal" maximum-fraction-digits="0"></lightning-formatted-number>
-                                    {line.currencyCode} used
+                                    {line.usageText}
                                     <strong class="percent">({line.percentLabel})</strong>
                                     <template lwc:if={line.isOverLimit}>
-                                        <span class="over-limit"> · over limit</span>
+                                        <span class="over-limit">· over limit</span>
                                     </template>
                                 </span>
-                                <span class="slds-text-color_weak">
-                                    <lightning-formatted-number value={line.remainingAmount} format-style="decimal" maximum-fraction-digits="0"></lightning-formatted-number>
-                                    available
-                                </span>
+                                <span class="slds-text-color_weak">{line.availableText}</span>
                             </div>
 
                             <div class="line-meta slds-text-color_weak">
                                 <span>{line.roleLabel}</span>
                                 <template lwc:if={line.showExpiry}>
-                                    <span class={line.expiryClass}>
-                                        <lightning-formatted-date-time value={line.expiryDate} year="numeric" month="short" day="2-digit" time-zone="UTC"></lightning-formatted-date-time>
-                                        · {line.expiryLabel}
-                                    </span>
+                                    <span class={line.expiryClass}>{line.expiryText}</span>
                                 </template>
                             </div>
                         </li>
