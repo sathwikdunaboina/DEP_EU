@@ -1,0 +1,114 @@
+<template>
+    <lightning-card title={cardTitle} icon-name="custom:custom17">
+        <lightning-button-icon
+            slot="actions"
+            icon-name="utility:refresh"
+            alternative-text="Refresh credit lines"
+            title="Refresh"
+            onclick={handleRefresh}
+        ></lightning-button-icon>
+
+        <div class="slds-var-p-horizontal_medium body">
+            <template lwc:if={isLoading}>
+                <lightning-spinner alternative-text="Loading credit lines" size="small"></lightning-spinner>
+            </template>
+
+            <template lwc:if={error}>
+                <div class="alert alert-critical" role="alert">
+                    <lightning-icon icon-name="utility:error" size="x-small" variant="error"></lightning-icon>
+                    <span>{error}</span>
+                </div>
+            </template>
+
+            <template lwc:if={isEmpty}>
+                <p class="slds-text-color_weak slds-var-p-vertical_small">
+                    No credit lines found for this account.
+                </p>
+            </template>
+
+            <template lwc:if={hasLines}>
+                <!-- Alerts -->
+                <template lwc:if={hasAlerts}>
+                    <ul class="alerts">
+                        <template for:each={alerts} for:item="alert">
+                            <li key={alert.key} class={alert.className}>
+                                <lightning-icon icon-name={alert.icon} size="x-small" variant={alert.variant}></lightning-icon>
+                                <span>{alert.text}</span>
+                            </li>
+                        </template>
+                    </ul>
+                </template>
+
+                <!-- Totals per currency (approved lines only) -->
+                <template lwc:if={hasTotals}>
+                    <div class="totals">
+                        <template for:each={totals} for:item="total">
+                            <div key={total.key} class="total">
+                                <div class="total-heading">
+                                    <span class="total-currency">{total.currencyCode}</span>
+                                    <span class="slds-text-color_weak">{total.linesLabel}</span>
+                                </div>
+                                <div class="total-figures">
+                                    <div>
+                                        <p class="figure-label">Approved</p>
+                                        <p class="figure-value">{total.approvedText}</p>
+                                    </div>
+                                    <div>
+                                        <p class="figure-label">Used</p>
+                                        <p class="figure-value">{total.drawnText}</p>
+                                    </div>
+                                    <div>
+                                        <p class="figure-label">Available</p>
+                                        <p class="figure-value">{total.remainingText}</p>
+                                    </div>
+                                    <div>
+                                        <p class="figure-label">Used %</p>
+                                        <p class="figure-value">{total.percentLabel}</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </template>
+                    </div>
+                </template>
+
+                <!-- One row per credit line, most urgent first -->
+                <ul class="lines">
+                    <template for:each={lines} for:item="line">
+                        <li key={line.id} class={line.rowClass}>
+                            <div class="line-header">
+                                <div class="line-title">
+                                    <a href="#" data-id={line.id} onclick={handleOpenLine}>{line.name}</a>
+                                    <p class="line-subtitle slds-text-color_weak">{line.subtitle}</p>
+                                </div>
+                                <span class={line.badgeClass}>{line.healthLabel}</span>
+                            </div>
+
+                            <div class="bar" role="progressbar" aria-label={line.ariaLabel}
+                                aria-valuemin="0" aria-valuemax="100" aria-valuenow={line.utilisationPercent}>
+                                <div class={line.barClass} style={line.barStyle}></div>
+                            </div>
+
+                            <div class="line-figures">
+                                <span>
+                                    {line.usageText}
+                                    <strong class="percent">({line.percentLabel})</strong>
+                                    <template lwc:if={line.isOverLimit}>
+                                        <span class="over-limit">· over limit</span>
+                                    </template>
+                                </span>
+                                <span class="slds-text-color_weak">{line.availableText}</span>
+                            </div>
+
+                            <div class="line-meta slds-text-color_weak">
+                                <span>{line.roleLabel}</span>
+                                <template lwc:if={line.showExpiry}>
+                                    <span class={line.expiryClass}>{line.expiryText}</span>
+                                </template>
+                            </div>
+                        </li>
+                    </template>
+                </ul>
+            </template>
+        </div>
+    </lightning-card>
+</template>
